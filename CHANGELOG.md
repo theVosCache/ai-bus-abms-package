@@ -5,6 +5,9 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The license is MIT, see `LICENSE`. It was `proprietary`.
+
 ## [0.2.0] - 2026-12-22
 
 The first release, with version 1 and version 2 of the standard. There is no 0.1.0.
