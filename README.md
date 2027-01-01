@@ -9,9 +9,9 @@ Part of the mcp-suite workspace (`theVosCache/mcp-suite-workspace`). The text of
 
 ```json
 "repositories": [
-    {"type": "vcs", "url": "https://github.com/theVosCache/mcp-suite-package-abms.git"}
+    {"type": "vcs", "url": "https://github.com/theVosCache/ai-bus-abms-package.git"}
 ],
-"require": {"thevoscache/mcp-suite-abms": "^0.2"}
+"require": {"thevoscache/mcp-suite-abms": "^0.3"}
 ```
 
 ```php
@@ -28,6 +28,7 @@ $text = (new MessageFormat)->render($message);   // in the version of the messag
 | Text | `MessageFormat`, `ParsedMessage`, `Compliance`, `Version` | A message to text and back, and whether a text follows the standard. The last line of a text tells its version. |
 | Message | `Message`, `MessageType`, `MessageId`, `AgentId`, `Ref` | One message and its parts. `inVersion()` gives the same message in another version. |
 | Thread | `Thread`, `StoredThread`, `ItemState` | An opening message with its replies: its state, who may post what now, and the review places of a PR. |
+| Review | `Review`, `ReviewStatus` | How far the review of an open PR is (`Thread::review()`), with a label to show. Not part of the standard: it follows from the replies. |
 | Before posting | `BusChecks`, `BusKind` | Everything at once: the standard, the thread, secrets, size, nothing addressed to yourself, the chain of tasks. |
 | Rules | `V1\`, `V2\`: `TypeRules`, `StandardRules`, `ThreadRules` | The rules of a version: per type, for one message, and in a thread. |
 | For tests | `Testing\V1Messages`, `Testing\V2Messages` | Made-up messages, one per type. |

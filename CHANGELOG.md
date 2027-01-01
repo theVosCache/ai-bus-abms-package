@@ -5,7 +5,14 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
+### Added
+- The review status of an open PR (BUS-11): `Thread::review()` gives a `Review` with its `ReviewStatus` (`open`, `in_review`,
+  `changes_requested`, `updated`, `approved`), the number of approvals and a `label()` to show. The state of the PR stays `open`.
+
 ### Changed
+- The package's repository is now `theVosCache/ai-bus-abms-package`; the README says so.
 - The license is MIT, see `LICENSE`. It was `proprietary`.
 
 ## [0.2.0] - 2026-12-22
