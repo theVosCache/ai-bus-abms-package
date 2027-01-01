@@ -197,6 +197,47 @@ final readonly class Thread
         return $wanted !== null ? max(0, $wanted - count($this->reviewers)) : null;
     }
 
+    /**
+     * How far the review of this PR is; null for other types and once the PR is merged or closed.
+     *
+     * The newest outcome of each reviewer counts, and none of a reviewer that gave its place back. One REQUEST CHANGES
+     * goes before any number of approvals; an UPDATE after it, also one addressed to another reviewer, asks for a new review. An UPDATE after an APPROVED changes nothing.
+     */
+    public function review(): ?Review
+    {
+        if ($this->opening->type !== MessageType::Pr || $this->isFinished()) {
+            return null;
+        }
+
+        /** @var array<string, ReviewStatus> $outcomes the newest one of each reviewer */
+        $outcomes = [];
+        foreach ($this->replies as $reply) {
+            $reviewer = (string) $reply->signer;
+            if ($reply->type === MessageType::RequestChanges) {
+                $outcomes[$reviewer] = ReviewStatus::ChangesRequested;
+            } elseif ($reply->type === MessageType::Approved) {
+                $outcomes[$reviewer] = ReviewStatus::Approved;
+            } elseif ($reply->type === MessageType::Released) {
+                unset($outcomes[$reviewer]);
+            } elseif ($reply->type === MessageType::Update) {
+                foreach ($outcomes as $who => $outcome) {
+                    $outcomes[$who] = $outcome === ReviewStatus::ChangesRequested ? ReviewStatus::Updated : $outcome;
+                }
+            }
+        }
+
+        $wanted = $this->reviewersWanted();
+        $approvals = count(array_filter($outcomes, fn (ReviewStatus $outcome): bool => $outcome === ReviewStatus::Approved));
+
+        return new Review(match (true) {
+            in_array(ReviewStatus::ChangesRequested, $outcomes, true) => ReviewStatus::ChangesRequested,
+            in_array(ReviewStatus::Updated, $outcomes, true) => ReviewStatus::Updated,
+            $approvals >= ($wanted ?? 1) => ReviewStatus::Approved,
+            $this->reviewers !== [] => ReviewStatus::InReview,
+            default => ReviewStatus::Open,
+        }, $approvals, count($this->reviewers), $wanted);
+    }
+
     public function holdsPlace(?AgentId $agent): bool
     {
         foreach ($this->reviewers as $reviewer) {
